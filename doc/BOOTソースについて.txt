@@ -1,0 +1,51 @@
+﻿内蔵BOOTのASMソース（2026年11月19日）
+
+
+
+BOOT-MZ80B.asm: UY1BOOT.asmと同じ処理。
+
+BOOT-MZ2000-2200.asm: JIKENBOOT.asmと同じ処理。
+
+
+
+今回Z80ASで再アセンブルし、Python内の内蔵MZTとヘッダを含む全バイトの一致を確認しました。
+
+アプリ生成時には、この内蔵MZTのファイル名33バイト領域とMZTヘッダ名を変更します。
+
+GUIでBASICを指定した場合のRAM先頭JP 135CH等は、読み込まれる側のMZT生成時の処理です。
+
+BOOT自体へBASIC別の処理を追加しているわけではありません。
+
+
+
+アセンブル例:
+
+z80as -x -mUY1BOOT BOOT-MZ80B.asm
+
+z80as -x -mJIKENBOOT BOOT-MZ2000-2200.asm
+
+
+
+初期の対象ファイル名は、それぞれUY1.mzt、JIKEN.mztです。
+
+ASMでH_NAMEを変更する場合は、DBと後続DSを合わせて33バイトに保ってください。
+
+ロード・実行先12A0H、受信サイズF001H～FFFFHに対応します。
+
+
+
+照合したMZTのSHA-256:
+
+UY1BOOT.asm (948 bytes)
+
+fd194cb6990e8482b2accff1fe6a9fd7375d7f8acaebce76458ca82b6a9fe332
+
+JIKENBOOT.asm (722 bytes)
+
+6b190fa2f62ddafbc4d39f4d7bfd2d77544b2cdc508c64aa9270a2290796707d
+
+
+2026年11月19日追記: ASMのH_NAMEを「ファイル名,0DH,00H」に変更しました。
+後続の0DHパディングを1バイト減らし、全体33バイトと後続アドレスを維持しています。
+6つのASMは修正前後をアセンブルし、終端の1バイトだけが0DHから00Hへ変わることを確認しました。
+今回の変更対象はASMです。GUI内蔵BOOT・EXEは変更していないため、上記の内蔵版との完全一致確認はこの変更前の記録です。
